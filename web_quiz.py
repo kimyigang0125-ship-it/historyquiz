@@ -20,7 +20,7 @@
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <div>
         <span class="inline-block text-xs font-semibold tracking-wider uppercase text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-full mb-1">
-          중학교 비상 역사 2 (사파비 왕조 제외 · 50문항)
+          중학교 비상 역사 2 (사파비 왕조 제외 - 50문항)
         </span>
         <h1 class="text-lg sm:text-xl font-extrabold text-white">
           명나라 ~ 제2차 세계대전 핵심 퀴즈
