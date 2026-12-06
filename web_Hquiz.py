@@ -652,7 +652,57 @@ def get_middle_school_grade(percent_score: int) -> dict[str, str]:
     }
 
 
+def init_quiz_state(import random
+
+
+def _shuffle_question_options(question_item: dict[str, Any]) -> dict[str, Any]:
+    """문항의 보기 순서를 무작위로 섞고 섞인 위치에 맞게 answer_index를 갱신합니다."""
+    indexed_options = list(enumerate(question_item["options"]))
+    random.shuffle(indexed_options)
+
+    new_options = [opt_text for _, opt_text in indexed_options]
+    new_answer_index = next(
+        new_idx
+        for new_idx, (old_idx, _) in enumerate(indexed_options)
+        if old_idx == question_item["answer_index"]
+    )
+
+    shuffled = dict(question_item)
+    shuffled["options"] = new_options
+    shuffled["answer_index"] = new_answer_index
+    return shuffled
+
+
 def init_quiz_state(wrong_items: list[dict[str, Any]] | None = None, is_retry: bool = False) -> None:
+    """퀴즈 진행 상태를 초기화합니다."""
+    if is_retry and wrong_items:
+        base_questions = [
+            {
+                "topic": item["topic"],
+                "question": item["question"],
+                "options": item["options"],
+                "answer_index": item["answer_index"],
+                "rationale": item["rationale"],
+                "original_number": item["original_number"],
+            }
+            for item in wrong_items
+        ]
+        st.session_state.is_wrong_retry_mode = True
+    else:
+        base_questions = [
+            {**q, "original_number": idx + 1} for idx, q in enumerate(QUIZ_DATA)
+        ]
+        st.session_state.is_wrong_retry_mode = False
+
+    st.session_state.active_questions = [
+        _shuffle_question_options(q) for q in base_questions
+    ]
+    st.session_state.current_index = 0
+    st.session_state.correct_count = 0
+    st.session_state.selected_option = None
+    st.session_state.is_submitted = False
+    st.session_state.wrong_questions = []
+    st.session_state.finished = False) -> None:
     """퀴즈 진행 상태를 초기화합니다."""
     if is_retry and wrong_items:
         st.session_state.active_questions = [
@@ -729,9 +779,10 @@ def render_quiz_section() -> None:
     questions = st.session_state.active_questions
     total = len(questions)
     is_retry = st.session_state.is_wrong_retry_mode
+    points_per_question = 100 // max(total, 1)
 
     # 상단 점수 및 진행률 요약
-    top_col1, top_col2 = st.columns([2, 1])
+    top_col1, top_col2 = st.columns([1.3, 1.7])
     with top_col1:
         if st.session_state.finished:
             progress_val = 1.0
@@ -752,7 +803,16 @@ def render_quiz_section() -> None:
             st.metric("오답 복습 정답", f"{st.session_state.correct_count} / {total}문항")
         else:
             pct_now = round((st.session_state.correct_count / max(total, 1)) * 100)
-            st.metric("현재 점수", f"{st.session_state.correct_count * 2} / 100점 ({pct_now}%)")
+            score_text = f"{st.session_state.correct_count * points_per_question} / 100점 ({pct_now}%)"
+            st.markdown(
+                f"""
+                <div style="line-height: 1.3;">
+                    <div style="font-size: 0.875rem; color: #9ca3af; margin-bottom: 0.25rem;">현재 점수</div>
+                    <div style="font-size: 1.6rem; font-weight: 700; white-space: nowrap;">{score_text}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
 
     st.divider()
 
